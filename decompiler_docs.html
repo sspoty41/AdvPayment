@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Декомпилятор Lua - Документация</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin: 20px 0 10px;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-card h3 {
+            color: white;
+            margin-top: 0;
+        }
+        
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .code-block code {
+            color: #ce9178;
+        }
+        
+        .command {
+            color: #4ec9b0;
+        }
+        
+        .example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+        
+        .steps li {
+            counter-increment: step-counter;
+            margin-bottom: 25px;
+            padding-left: 60px;
+            position: relative;
+        }
+        
+        .steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: -5px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            color: #0c5460;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+        }
+        
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔓 Декомпилятор Lua</h1>
+            <p>Открывайте и восстанавливайте код из скомпилированных Lua скриптов</p>
+        </header>
+        
+        <div class="content">
+            <section class="section">
+                <h2>🚀 Быстрый старт</h2>
+                
+                <div class="code-block">
+<span class="command">python3 lua_decompiler.py</span> <code>ваш_скрипт.luac</code>
+                </div>
+                
+                <div class="alert alert-success">
+                    <strong>✅ Готово!</strong> Ваш декомпилированный код будет сохранен в файл <code>ваш_скрипт_decompiled.lua</code>
+                </div>
+            </section>
+            
+            <section class="section">
+                <h2>✨ Возможности</h2>
+                
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>🔍 Автоопределение</h3>
+                        <p>Автоматически определяет формат файла - байткод или текстовый Lua</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🛠️ Несколько методов</h3>
+                        <p>Поддержка unluac, luadec и собственный анализатор</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>📊 Извлечение данных</h3>
+                        <p>Извлекает строковые константы и структурную информацию</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🎯 Простота</h3>
+                        <p>Работает из коробки, без сложных настроек</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🔄 Lua 5.1-5.4</h3>
+                        <p>Поддержка всех популярных версий Lua</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>💾 Умное сохранение</h3>
+                        <p>Автоматическое создание понятных имен файлов</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="section">
+                <h2>📝 Примеры использования</h2>
+                
+                <div class="example">
+                    <h3>Пример 1: Базовая декомпиляция</h3>
+                    <div class="code-block">
+<span class="command">python3 lua_decompiler.py</span> <code>game_script.luac</code>
+                    </div>
+                    <p>Создаст файл <code>game_script_decompiled.lua</code></p>
+                </div>
+                
+                <div class="example">
+                    <h3>Пример 2: Указать имя выходного файла</h3>
+                    <div class="code-block">
+<span class="command">python3 lua_decompiler.py</span> <code>script.luac opened_code.lua</code>
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <h3>Пример 3: Работа с текстовым файлом</h3>
+                    <div class="code-block">
+<span class="command">python3 lua_decompiler.py</span> <code>example.lua copy.lua</code>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="section">
+                <h2>🔧 Как это работает</h2>
+                
+                <ol class="steps">
+                    <li>
+                        <strong>Анализ файла</strong>
+                        <p>Скрипт читает ваш файл и определяет его тип - байткод или текст</p>
+                    </li>
+                    <li>
+                        <strong>Выбор метода</strong>
+                        <p>Автоматически выбирает лучший метод декомпиляции</p>
+                    </li>
+                    <li>
+                        <strong>Декомпиляция</strong>
+                        <p>Пытается восстановить исходный код используя unluac, luadec или собственный анализатор</p>
+                    </li>
+                    <li>
+                        <strong>Сохранение</strong>
+                        <p>Сохраняет результат в новый файл с понятным именем</p>
+                    </li>
+                </ol>
+            </section>
+            
+            <section class="section">
+                <h2>💡 Что работает без установки дополнительных программ?</h2>
+                
+                <div class="alert alert-info">
+                    <p><strong>Скрипт полностью функционален даже без установки unluac или luadec!</strong></p>
+                    <p>Он может:</p>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>✅ Определить версию Lua</li>
+                        <li>✅ Извлечь все строковые константы</li>
+                        <li>✅ Проанализировать структуру файла</li>
+                        <li>✅ Работать с текстовыми Lua файлами</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="section">
+                <h2>📦 Установка декомпиляторов (опционально)</h2>
+                
+                <div class="alert alert-warning">
+                    <strong>⚠️ Для лучших результатов</strong> рекомендуется установить хотя бы один декомпилятор
+                </div>
+                
+                <h3>Вариант 1: unluac (для Lua 5.1-5.2)</h3>
+                <div class="code-block">
+<span class="command">wget</span> <code>https://sourceforge.net/projects/unluac/files/unluac_2015_06_13.jar</code>
+<span class="command">alias unluac=</span><code>"java -jar /path/to/unluac.jar"</code>
+                </div>
+                
+                <h3>Вариант 2: luadec</h3>
+                <div class="code-block">
+<span class="command">git clone</span> <code>https://github.com/viruscamp/luadec</code>
+<span class="command">cd</span> <code>luadec</code> <span class="command">&& make</span>
+<span class="command">sudo cp</span> <code>luadec /usr/local/bin/</code>
+                </div>
+            </section>
+            
+            <section class="section">
+                <h2>📚 Файлы проекта</h2>
+                
+                <ul style="list-style: none; padding-left: 0;">
+                    <li style="margin: 10px 0;">
+                        <strong>🐍 lua_decompiler.py</strong> - основной скрипт декомпилятора
+                    </li>
+                    <li style="margin: 10px 0;">
+                        <strong>📖 README_RU.md</strong> - полная документация
+                    </li>
+                    <li style="margin: 10px 0;">
+                        <strong>🚀 QUICK_START_RU.md</strong> - краткое руководство
+                    </li>
+                    <li style="margin: 10px 0;">
+                        <strong>📝 example.lua</strong> - пример для тестирования
+                    </li>
+                    <li style="margin: 10px 0;">
+                        <strong>🧪 test_decompiler.sh</strong> - тестовый скрипт
+                    </li>
+                    <li style="margin: 10px 0;">
+                        <strong>💡 usage_example.py</strong> - пример использования как модуля
+                    </li>
+                </ul>
+            </section>
+            
+            <section class="section">
+                <h2>🎯 Полезные команды</h2>
+                
+                <div class="example">
+                    <h3>Справка</h3>
+                    <div class="code-block">
+<span class="command">python3 lua_decompiler.py</span>
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <h3>Проверить тип файла</h3>
+                    <div class="code-block">
+<span class="command">file</span> <code>ваш_файл.luac</code>
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <h3>Запустить тесты</h3>
+                    <div class="code-block">
+<span class="command">bash test_decompiler.sh</span>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="section">
+                <h2>⚖️ Правовая информация</h2>
+                
+                <div class="alert alert-warning">
+                    <p><strong>Важно!</strong> Используйте этот инструмент только для:</p>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Анализа ваших собственных скриптов</li>
+                        <li>Восстановления утерянного исходного кода</li>
+                        <li>Обучения и исследований</li>
+                    </ul>
+                    <p style="margin-top: 10px;">Не используйте для нарушения авторских прав или лицензионных соглашений!</p>
+                </div>
+            </section>
+            
+            <div class="button-group">
+                <a href="#" class="btn btn-primary" onclick="window.location.reload()">🔄 Обновить</a>
+                <a href="README_RU.md" class="btn btn-secondary">📖 Полная документация</a>
+            </div>
+        </div>
+        
+        <footer>
+            <p>🚀 Декомпилятор Lua - Открывайте код с легкостью</p>
+            <p style="margin-top: 10px; opacity: 0.8;">Создано для восстановления и анализа Lua скриптов</p>
+        </footer>
+    </div>
+</body>
+</html>
